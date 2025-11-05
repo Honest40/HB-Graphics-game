@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<title>HB Graphics Interactive Learning & AI Assistant</title>
+<style>
+  /* Reset & basics */
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0; padding: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #f9f9f9;
+    color: #222;
+    line-height: 1.4;
+  }
+  a {
+    color: #d2232a;
+    text-decoration: none;
+  }
+  a:hover {
+    text-decoration: underline;
+  }
+
+  /* Header with white background, no logo */
+  header {
+    background: white;
+    padding: 12px 20px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    text-align: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    color: #d2232a; /* red accent */
+    font-weight: 700;
+  }
+
+  /* Navigation */
+  nav {
+    display: flex;
+    justify-content: center;
+    background: #00275e; /* navy blue */
+    padding: 8px 0;
+    flex-wrap: wrap;
+  }
+  nav a.nav-link {
+    color: white;
+    font-weight: 600;
+    margin: 6px 12px;
+    font-size: 1rem;
+    padding: 6px 12px;
+    border-radius: 4px;
+    transition: background-color 0.25s ease;
+  }
+  nav a.nav-link.active,
+  nav a.nav-link:hover {
+    background: #d2232a; /* red */
+  }
+
+  /* Main container */
+  main {
+    max-width: 900px;
+    margin: 12px auto 60px auto;
+    padding: 0 12px;
+  }
+
+  section {
+    background: white;
+    padding: 14px 18px;
+    margin-bottom: 20px;
+    border-radius: 10px;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.1);
+  }
+
+  section h2 {
+    font-size: 1.4rem;
+    margin-bottom: 12px;
+    color: #00275e;
+    font-weight: 700;
+  }
+
+  /* Services cards */
+  #servicesContainer {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 14px;
+  }
+  .service-card {
+    background: #fafafa;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 10px 14px;
+    box-shadow: 0 0 4px rgba(0,0,0,0.05);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .service-card h3 {
+    margin: 0 0 8px 0;
+    color: #d2232a;
+    font-size: 1.1rem;
+  }
+  .service-card p {
+    flex-grow: 1;
+    font-size: 0.9rem;
+    color: #444;
+  }
+  .contact-buttons {
+    margin-top: 12px;
+    display: flex;
+    justify-content: space-around;
+  }
+  .contact-buttons button {
+    background-color: #00275e;
+    color: white;
+    border: none;
+    padding: 8px 10px;
+    border-radius: 25px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    flex: 1;
+    margin: 0 4px;
+    transition: background-color 0.3s ease;
+  }
+  .contact-buttons button:hover {
+    background-color: #d2232a;
+  }
+
+  /* Chat Section */
+  #chatSection {
+    display: flex;
+    flex-direction: column;
+    height: 450px;
+    max-height: 70vh;
+  }
+  #chatMessages {
+    flex-grow: 1;
+    overflow-y: auto;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    padding: 10px;
+    background: #fff;
+    font-size: 0.95rem;
+  }
+  .message {
+    max-width: 85%;
+    margin-bottom: 8px;
+    padding: 8px 12px;
+    border-radius: 18px;
+    word-wrap: break-word;
+  }
+  .message.ai {
+    background-color: #f0f0f0;
+    color: #222;
+    align-self: flex-start;
+  }
+  .message.user {
+    background-color: #d2232a;
+    color: white;
+    align-self: flex-end;
+  }
+  #chatInputContainer {
+    margin-top: 8px;
+    display: flex;
+    gap: 8px;
+  }
+  #chatInput {
+    flex-grow: 1;
+    padding: 10px 14px;
+    font-size: 1rem;
+    border-radius: 25px;
+    border: 1px solid #ccc;
+    outline: none;
+  }
+  #chatSendBtn {
+    background-color: #d2232a;
+    border: none;
+    color: white;
+    padding: 10px 18px;
+    font-size: 1rem;
+    border-radius: 25px;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 0.3s ease;
+  }
+  #chatSendBtn:hover {
+    background-color: #a11a20;
+  }
+
+  #chatContactButtons {
+    margin-top: 12px;
+    text-align: center;
+  }
+  #chatContactButtons button {
+    background:#25D366;
+    color:white;
+    border:none;
+    padding:8px 15px;
+    border-radius:25px;
+    margin: 0 8px;
+    cursor:pointer;
+    font-size: 0.9rem;
+  }
+  #chatContactButtons button:nth-child(2) {
+    background:#0072C6;
+  }
+
+  /* Games Section */
+  #gameTabs {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 12px;
+  }
+  #gameTabs button.nav-link {
+    padding: 8px 14px;
+    margin: 5px 6px;
+    font-size: 0.9rem;
+    border-radius: 25px;
+    border: none;
+    cursor: pointer;
+    background: #00275e;
+    color: white;
+    transition: background-color 0.3s ease;
+    user-select: none;
+  }
+  #gameTabs button.nav-link.active,
+  #gameTabs button.nav-link:hover {
+    background-color: #d2232a;
+  }
+
+  #gameContainer {
+    background: #fff;
+    border-radius: 10px;
+    padding: 12px 16px;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.1);
+    min-height: 320px;
+    font-size: 0.95rem;
+  }
+  .game-section h3 {
+    color: #00275e;
+    font-weight: 700;
+    margin-bottom: 8px;
+    font-size: 1.3rem;
+  }
+  .level-indicator {
+    font-weight: 600;
+    margin-bottom: 10px;
+    color: #555;
+  }
+  .game-content .question {
+    font-weight: 600;
+    margin-bottom: 14px;
+  }
+  .game-content .answers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .answer-btn {
+    background: #eee;
+    border: 1.5px solid #ccc;
+    border-radius: 25px;
+    padding: 10px 14px;
+    cursor: pointer;
+    flex: 1 1 45%;
+    min-width: 120px;
+    transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+    font-size: 0.9rem;
+    text-align: center;
+  }
+  .answer-btn:hover:not(:disabled) {
+    background-color: #d2232a;
+    color: white;
+    border-color: #a11a20;
+  }
+  .answer-btn:disabled {
+    cursor: default;
+    opacity: 0.75;
+  }
+  .answer-btn.correct {
+    background-color: #28a745 !important;
+    border-color: #218838 !important;
+    color: white !important;
+    font-weight: 700;
+    box-shadow: 0 0 8px #28a745aa;
+  }
+  .answer-btn.incorrect {
+    background-color: #dc3545 !important;
+    border-color: #bd2130 !important;
+    color: white !important;
+    font-weight: 700;
+    box-shadow: 0 0 8px #dc3545aa;
+  }
+
+  /* Buttons in level summary */
+  #nextLevelBtn, #restartBtn {
+    padding: 10px 22px;
+    font-weight: 700;
+    font-size: 1rem;
+    border-radius: 12px;
+    border: none;
+    cursor: pointer;
+    margin-top: 10px;
+  }
+  #nextLevelBtn {
+    background-color: #28a745;
+    color: white;
+  }
+  #nextLevelBtn:hover {
+    background-color: #218838;
+  }
+  #restartBtn {
+    background-color: #E50914;
+    color: white;
+    margin-left: 14px;
+  }
+  #restartBtn:hover {
+    background-color: #b1060f;
+  }
+
+  /* Appreciation section */
+  #appreciation {
+    background: #fff;
+    text-align: center;
+    padding: 14px 16px;
+    border-radius: 10px;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.1);
+    font-size: 0.9rem;
+    color: #444;
+  }
+  #appreciation a {
+    color: #d2232a;
+    font-weight: 600;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  #appreciation div.donation-buttons {
+    margin-top: 10px;
+  }
+  #appreciation button {
+    background: #00275e;
+    border: none;
+    color: white;
+    padding: 10px 18px;
+    border-radius: 25px;
+    cursor: pointer;
+    margin: 6px 8px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: background-color 0.3s ease;
+  }
+  #appreciation button:hover {
+    background-color: #d2232a;
+  }
+
+  /* Responsive tweaks for small mobile */
+  @media (max-width: 480px) {
+    main {
+      margin: 10px 8px 50px 8px;
+      padding: 0 6px;
+      max-width: 100%;
+    }
+    nav a.nav-link {
+      margin: 4px 6px;
+      font-size: 0.85rem;
+      padding: 5px 8px;
+    }
+    #chatInput, #chatSendBtn {
+      font-size: 0.9rem;
+      padding: 8px 12px;
+    }
+    #chatSection {
+      height: 400px;
+      max-height: 60vh;
+    }
+    .service-card {
+      padding: 8px 10px;
+    }
+    .service-card h3 {
+      font-size: 1rem;
+    }
+    .service-card p {
+      font-size: 0.85rem;
+    }
+    .answer-btn {
+      flex: 1 1 100%;
+      min-width: auto;
+      font-size: 0.85rem;
+      padding: 8px 12px;
+    }
+    #gameContainer {
+      font-size: 0.9rem;
+      min-height: 280px;
+      padding: 10px 12px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>HB Graphics - Learning & AI Assistant</h1>
+</header>
+
+<nav>
+  <a href="#services" class="nav-link active">Services</a>
+  <a href="#chat" class="nav-link">Chat with Honest</a>
+  <a href="#games" class="nav-link">Games</a>
+  <a href="#appreciation" class="nav-link">Appreciation</a>
+</nav>
+
+<main>
+  <section id="services">
+    <h2>Our Services</h2>
+    <div id="servicesContainer">
+      <!-- Dynamic services cards inserted here -->
+    </div>
+  </section>
+
+  <section id="chat">
+    <h2>AI Chat Assistant</h2>
+    <div id="chatSection">
+      <div id="chatMessages"></div>
+      <div id="chatInputContainer">
+        <input type="text" id="chatInput" placeholder="Type your message here..." autocomplete="off" />
+        <button id="chatSendBtn">Send</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="games">
+    <h2>Learn with Our Quizzes</h2>
+    <div id="gameTabs"></div>
+    <div id="gameContainer"></div>
+  </section>
+
+  <section id="appreciation">
+    <h2>Appreciation & Support</h2>
+    <p>If you appreciate HB Graphics for making this platform, you can donate or contact us for inquiries.</p>
+    <div class="donation-buttons">
+      <button onclick="window.open('https://wa.me/260776942402', '_blank')">WhatsApp</button>
+      <button onclick="window.location='mailto:hb4life40@gmail.com'">Email</button>
+      <button onclick="alert('Mobile Money Number: 0977 123 456\nPlease send your appreciation here!')">Mobile Money</button>
+    </div>
+  </section>
+</main>
+
+<script>
+  // Services data
+  const services = [
+    {
+      name: "Graphic Design",
+      description: "Logo design, flyers, brochures, business cards, branding materials, social media posts.",
+      whatsapp: "https://wa.me/260776942402",
+      email: "mailto:hb4life40@gmail.com"
+    },
+    {
+      name: "Car Branding",
+      description: "Vehicle wraps, decals, vinyl stickers for cars, trucks, and fleets.",
+      whatsapp: "https://wa.me/260776942402",
+      email: "mailto:hb4life40@gmail.com"
+    },
+    {
+      name: "Shop Branding",
+      description: "Signage, banners, window decals, promotional materials for shops.",
+      whatsapp: "https://wa.me/260776942402",
+      email: "mailto:hb4life40@gmail.com"
+    },
+    {
+      name: "Office Branding",
+      description: "Wall graphics, directional signs, nameplates, office event materials.",
+      whatsapp: "https://wa.me/260776942402",
+      email: "mailto:hb4life40@gmail.com"
+    },
+    {
+      name: "Printing Services",
+      description: "T-shirts, mugs, posters, business cards, brochures, custom printing.",
+      whatsapp: "https://wa.me/260776942402",
+      email: "mailto:hb4life40@gmail.com"
+    },
+    {
+      name: "Laser Engraving",
+      description: "Personalized gifts, awards, custom designs on wood, glass, and metal.",
+      whatsapp: "https://wa.me/260776942402",
+      email: "mailto:hb4life40@gmail.com"
+    },
+    {
+      name: "Digital Marketing",
+      description: "Social media management, content creation, online ads, and strategy.",
+      whatsapp: "https://wa.me/260776942402",
+      email: "mailto:hb4life40@gmail.com"
+    },
+    {
+      name: "Social Media Account Management",
+      description: "Managing your social pages to engage customers and grow your audience.",
+      whatsapp: "https://wa.me/260776942402",
+      email: "mailto:hb4life40@gmail.com"
+    }
+  ];
+
+  // Render services cards
+  const servicesContainer = document.getElementById('servicesContainer');
+  services.forEach(service => {
+    const card = document.createElement('div');
+    card.className = 'service-card';
+    card.innerHTML = `
+      <h3>${service.name}</h3>
+      <p>${service.description}</p>
+      <div class="contact-buttons">
+        <button onclick="window.open('${service.whatsapp}', '_blank')">WhatsApp</button>
+        <button onclick="window.open('${service.email}', '_blank')">Email</button>
+      </div>
+    `;
+    servicesContainer.appendChild(card);
+  });
+
+  // =============== AI Chat ===============
+  const chatMessages = document.getElementById('chatMessages');
+  const chatInput = document.getElementById('chatInput');
+  const chatSendBtn = document.getElementById('chatSendBtn');
+
+  function appendMessage(text, sender = 'ai') {
+    const msgDiv = document.createElement('div');
+    msgDiv.classList.add('message', sender);
+    msgDiv.textContent = text;
+    chatMessages.appendChild(msgDiv);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  }
+
+  // Voice synthesis - male voice selection
+  function speak(text) {
+    if(!('speechSynthesis' in window)) return;
+    const utterance = new SpeechSynthesisUtterance(text);
+    const voices = window.speechSynthesis.getVoices();
+    const maleVoice = voices.find(v => v.lang.startsWith('en') && v.name.toLowerCase().includes('male')) || voices[0];
+    if(maleVoice) utterance.voice = maleVoice;
+    window.speechSynthesis.speak(utterance);
+  }
+
+  // Simulated AI response for demo (replace with API call if needed)
+  async function getAIResponse(message) {
+    // Basic keyword handling for demo purpose
+    const msgLower = message.toLowerCase();
+
+    if(msgLower.includes('hello') || msgLower.includes('hi')) {
+      return "Hello! How can I assist you today with graphic design, laser engraving, or our services?";
+    }
+    if(msgLower.includes('price') || msgLower.includes('cost')) {
+      return "Please specify which service you're interested in so I can provide an accurate quote.";
+    }
+    if(msgLower.includes('color')) {
+      return "We offer expert advice on color choices for your brand. What colors do you prefer?";
+    }
+    if(msgLower.includes('thank')) {
+      return "You're welcome! If you have more questions, feel free to ask.";
+    }
+    if(msgLower.trim().length < 3) {
+      return "Could you please provide more details so I can assist you better?";
+    }
+
+    // Default fallback response + show contact options
+    appendContactButtons();
+    return "I'm sorry, I didn't quite get that. You can reach us directly via WhatsApp or Email for detailed assistance.";
+  }
+
+  // Show contact buttons in chat area
+  function appendContactButtons() {
+    if(document.getElementById('chatContactButtons')) return; // avoid duplicates
+    const container = document.createElement('div');
+    container.id = 'chatContactButtons';
+
+    const whatsappBtn = document.createElement('button');
+    whatsappBtn.textContent = "WhatsApp";
+    whatsappBtn.onclick = () => window.open('https://wa.me/260776942402', '_blank');
+
+    const emailBtn = document.createElement('button');
+    emailBtn.textContent = "Email";
+    emailBtn.onclick = () => window.location = 'mailto:hb4life40@gmail.com';
+
+    container.appendChild(whatsappBtn);
+    container.appendChild(emailBtn);
+
+    chatMessages.appendChild(container);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  }
+
+  async function sendMessage() {
+    const message = chatInput.value.trim();
+    if (!message) return;
+    appendMessage(message, 'user');
+    chatInput.value = '';
+
+    // Simulate AI thinking delay
+    appendMessage('...', 'ai');
+    chatSendBtn.disabled = true;
+    const response = await getAIResponse(message);
+    // Remove the '...' message
+    chatMessages.querySelector('.message.ai:last-child').remove();
+    appendMessage(response, 'ai');
+    speak(response);
+    chatSendBtn.disabled = false;
+  }
+
+  chatSendBtn.addEventListener('click', sendMessage);
+  chatInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') sendMessage();
+  });
+
+  // =============== Games Section ===============
+
+  // Sample for 10+ games (questions simplified here, you can expand)
+  const graphicDesignQuestions = [
+    {question: "What does RGB stand for?", answers: ["Red Green Blue", "Red Gray Black", "Really Good Brand", "Random Graphic Board"], correct: "Red Green Blue"},
+    {question: "Which software is used for vector graphics?", answers: ["Adobe Illustrator", "Photoshop", "MS Paint", "Word"], correct: "Adobe Illustrator"},
+    // ... Add more questions
+  ];
+
+  const marketingQuestions = [
+    {question: "What is SEO?", answers: ["Search Engine Optimization", "Social Event Organizer", "Sales Expected Output", "Server Error Online"], correct: "Search Engine Optimization"},
+    {question: "What is conversion rate?", answers: ["Visitors who buy", "Number of clicks", "Total page views", "Social media followers"], correct: "Visitors who buy"},
+    // ... Add more questions
+  ];
+
+  const colorCombinationQuestions = [
+    {question: "Which colors go well with red?", answers: ["White", "Black", "Green", "All of the above"], correct: "All of the above"},
+    {question: "Best neutral color to combine with bright colors?", answers: ["Gray", "Yellow", "Pink", "Purple"], correct: "Gray"},
+    // ... Add more questions
+  ];
+
+  const colorMeaningQuestions = [
+    {question: "What does the color blue usually represent?", answers: ["Trust and calm", "Anger", "Happiness", "Danger"], correct: "Trust and calm"},
+    {question: "What feeling does green often evoke?", answers: ["Nature and growth", "Fear", "Excitement", "Sadness"], correct: "Nature and growth"},
+    // ... Add more questions
+  ];
+
+  const brandColorSuggestions = [
+    {question: "Which color suits a health brand?", answers: ["Green", "Red", "Black", "Yellow"], correct: "Green"},
+    {question: "Which color suits a luxury brand?", answers: ["Gold", "Blue", "Orange", "Pink"], correct: "Gold"},
+    // ... Add more questions
+  ];
+
+  const codingLanguagesQuestions = [
+    {question: "Which language is used for web styling?", answers: ["CSS", "HTML", "JavaScript", "Python"], correct: "CSS"},
+    {question: "Which language runs in the browser?", answers: ["JavaScript", "Python", "C++", "Java"], correct: "JavaScript"},
+    // ... Add more questions
+  ];
+
+  const codingTechniquesQuestions = [
+    {question: "What is a loop?", answers: ["Repeating code", "A function", "A variable", "An error"], correct: "Repeating code"},
+    {question: "What does 'if' statement do?", answers: ["Conditional execution", "Looping", "Declares a variable", "Throws error"], correct: "Conditional execution"},
+    // ... Add more questions
+  ];
+
+  const digitalMarketingQuestions = [
+    {question: "What is email marketing?", answers: ["Sending promotional emails", "Calling customers", "Sending flyers", "Printing ads"], correct: "Sending promotional emails"},
+    {question: "What is PPC?", answers: ["Pay Per Click", "Public Private Communication", "Price Per Customer", "Post Paid Campaign"], correct: "Pay Per Click"},
+    // ... Add more questions
+  ];
+
+  const socialMediaMarketingQuestions = [
+    {question: "Which platform is best for B2B marketing?", answers: ["LinkedIn", "Instagram", "TikTok", "Snapchat"], correct: "LinkedIn"},
+    {question: "What is engagement?", answers: ["Likes, shares, and comments", "Number of ads", "Page visits", "Sales"], correct: "Likes, shares, and comments"},
+    // ... Add more questions
+  ];
+
+  const logoDesignQuestions = [
+    {question: "What should a good logo be?", answers: ["Simple and memorable", "Complex and colorful", "Text only", "Animated"], correct: "Simple and memorable"},
+    {question: "Which format is best for logo scalability?", answers: ["Vector (SVG)", "JPEG", "PNG", "GIF"], correct: "Vector (SVG)"},
+    // ... Add more questions
+  ];
+
+  const allGames = {
+    "Graphic Design": graphicDesignQuestions,
+    "Marketing": marketingQuestions,
+    "Color Combinations": colorCombinationQuestions,
+    "Color Meaning": colorMeaningQuestions,
+    "Brand Color Suggestions": brandColorSuggestions,
+    "Coding Languages": codingLanguagesQuestions,
+    "Coding Techniques": codingTechniquesQuestions,
+    "Digital Marketing": digitalMarketingQuestions,
+    "Social Media Marketing": socialMediaMarketingQuestions,
+    "Logo Design Principles": logoDesignQuestions
+  };
+
+  const gameTabsContainer = document.getElementById('gameTabs');
+  const gameContainer = document.getElementById('gameContainer');
+
+  let currentGameName = Object.keys(allGames)[0];
+
+  function shuffleArray(array) {
+    let arr = array.slice();
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  const gameState = {
+    currentLevel: 1,
+    questionsPool: [],
+    questionIndex: 0,
+    score: 0,
+    totalQuestionsPerLevel: 10
+  };
+
+  function createTabs() {
+    gameTabsContainer.innerHTML = '';
+    Object.keys(allGames).forEach(gameName => {
+      const btn = document.createElement('button');
+      btn.textContent = gameName;
+      btn.className = 'nav-link';
+      if (gameName === currentGameName) btn.classList.add('active');
+      btn.onclick = () => {
+        if (currentGameName !== gameName) {
+          currentGameName = gameName;
+          resetGame();
+          renderGame();
+          updateTabs();
+        }
+      };
+      gameTabsContainer.appendChild(btn);
+    });
+  }
+
+  function updateTabs() {
+    Array.from(gameTabsContainer.children).forEach(btn => {
+      btn.classList.toggle('active', btn.textContent === currentGameName);
+    });
+  }
+
+  function resetGame() {
+    gameState.currentLevel = 1;
+    gameState.score = 0;
+    gameState.questionIndex = 0;
+    gameState.questionsPool = shuffleArray(allGames[currentGameName]);
+  }
+
+  function renderGame() {
+    const totalQ = gameState.totalQuestionsPerLevel;
+    if (gameState.questionIndex >= totalQ) {
+      const levelSummary = `
+        <div style="text-align:center; margin-top:20px;">
+          <h3>Level ${gameState.currentLevel} Completed!</h3>
+          <p>Your Score: ${gameState.score} / ${totalQ}</p>
+          <button id="nextLevelBtn">Next Level</button>
+          <button id="restartBtn">Restart Game</button>
+        </div>
+      `;
+      gameContainer.innerHTML = levelSummary;
+      document.getElementById('nextLevelBtn').onclick = () => {
+        gameState.currentLevel++;
+        gameState.score = 0;
+        gameState.questionIndex = 0;
+        gameState.questionsPool = shuffleArray(allGames[currentGameName]);
+        renderGame();
+      };
+      document.getElementById('restartBtn').onclick = () => {
+        resetGame();
+        renderGame();
+      };
+      return;
+    }
+
+    const qObj = gameState.questionsPool[gameState.questionIndex];
+    let answersShuffled = shuffleArray(qObj.answers);
+
+    gameContainer.innerHTML = `
+      <div class="game-section">
+        <h3>${currentGameName} Quiz</h3>
+        <div class="level-indicator">Level: ${gameState.currentLevel} | Question: ${gameState.questionIndex + 1} / ${totalQ}</div>
+        <div class="game-content">
+          <div class="question">${qObj.question}</div>
+          <div class="answers"></div>
+        </div>
+      </div>
+    `;
+
+    const answersDiv = gameContainer.querySelector('.answers');
+
+    answersShuffled.forEach(answer => {
+      const btn = document.createElement('button');
+      btn.className = 'answer-btn';
+      btn.textContent = answer;
+
+      btn.onclick = () => {
+        if (btn.disabled) return;
+        Array.from(answersDiv.children).forEach(b => b.disabled = true);
+
+        if (answer === qObj.correct) {
+          btn.classList.add('correct');
+          gameState.score++;
+        } else {
+          btn.classList.add('incorrect');
+          Array.from(answersDiv.children).forEach(b => {
+            if (b.textContent === qObj.correct) b.classList.add('correct');
+          });
+        }
+
+        setTimeout(() => {
+          gameState.questionIndex++;
+          renderGame();
+        }, 1500);
+      };
+
+      answersDiv.appendChild(btn);
+    });
+  }
+
+  createTabs();
+  resetGame();
+  renderGame();
+
+  // Smooth nav scroll & active link highlight
+  const navLinks = document.querySelectorAll('nav a.nav-link');
+  navLinks.forEach(link => {
+    link.addEventListener('click', e => {
+      e.preventDefault();
+      const targetID = link.getAttribute('href').substring(1);
+      const targetSection = document.getElementById(targetID);
+      if(targetSection) {
+        window.scrollTo({
+          top: targetSection.offsetTop - 60,
+          behavior: 'smooth'
+        });
+      }
+      navLinks.forEach(l => l.classList.remove('active'));
+      link.classList.add('active');
+    });
+  });
+</script>
+
+</body>
+</html>
